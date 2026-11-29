@@ -1675,8 +1675,8 @@
             "dayOnMarket": 7,
             "price": "6400000",
             "stats": {
-              "views": 385,
-              "calls": 0,
+              "views": 382,
+              "calls": 1,
               "showings": 0,
               "offers": 0
             },
