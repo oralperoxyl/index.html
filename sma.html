@@ -1491,5 +1491,239 @@ async function initApp(){
   mount();
 })();
 </script>
+<script>
+/* sma-extras.js — «Ваша цена среди конкурентов» и «Что я увидел на месте».
+ * Оба блока включаются в панели редактирования отдельно для каждого объекта (по умолчанию выключены).
+ */
+(function () {
+  'use strict';
+  var PHOTO_DIR = 'data/photos/';
+  var slider = { id: null, price: 0 };
+  var previews = {}; // только что загруженные фото, пока сайт не обновился
+
+  function $(id) { return document.getElementById(id); }
+  function cur() { return allData.objects[currentId]; }
+  function feat(s) { return (s.sma && s.sma.features) || {}; }
+  function money(n) { return Number(Math.round(n)).toLocaleString('ru-RU') + ' ₽'; }
+
+  var css = document.createElement('style');
+  css.textContent = ''
+    + '.pp-box{background:#fff;border:1px solid var(--border);border-radius:8px;padding:28px}'
+    + '.pp-price{font-family:var(--serif);font-size:36px;line-height:1.2}'
+    + '.pp-sub{font-size:13px;color:var(--muted)}'
+    + '.pp-range{width:100%;margin:22px 0 4px;accent-color:var(--accent);height:32px;cursor:pointer}'
+    + '.pp-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}'
+    + '.pp-count{margin-top:22px;font-size:17px;line-height:1.5}'
+    + '.pp-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--border);font-size:13px}'
+    + '.pp-row div:last-child{text-align:right;white-space:nowrap}'
+    + '.pp-row a{color:inherit}.pp-row>div:first-child{min-width:0;overflow-wrap:anywhere}'
+    + '.os-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}'
+    + '.os-card{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden}'
+    + '.os-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee}'
+    + '.os-body{padding:18px}.os-addr{font-weight:500;font-size:14px}.os-meta{font-size:12px;color:var(--muted)}'
+    + '.os-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}'
+    + '.os-text{font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}'
+    + '.x-toggle{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:8px;cursor:pointer}'
+    + '.x-toggle input{margin-top:3px}'
+    + '.x-onsite{border-top:1px dashed var(--border);padding-top:10px;margin-top:6px}'
+    + '.x-onsite img{width:96px;height:72px;object-fit:cover;border-radius:4px;display:block;margin-bottom:6px}'
+    + '@media(max-width:640px){.pp-box{padding:20px}.pp-price{font-size:30px}}';
+  document.head.appendChild(css);
+
+  /* ── разделы отчёта ── */
+  function section(id, label, title, after) {
+    var sec = $(id);
+    if (sec) return sec;
+    sec = document.createElement('section');
+    sec.className = 'report-section'; sec.id = id; sec.style.display = 'none';
+    sec.innerHTML = '<div class="section-label">' + label + '</div><h2 class="section-title">' + title + '</h2><div class="x-body"></div>';
+    $(after).insertAdjacentElement('afterend', sec);
+    reportEls.push(id);
+    return sec;
+  }
+
+  /* ── 1. ползунок цены ── */
+  function renderSlider(s) {
+    var sec = section('priceSection', 'Цена и спрос', 'Ваша цена среди конкурентов', 'chartSection');
+    var area = parseNum(s.area);
+    var list = ((s.sma && s.sma.competitors) || []).filter(function (c) { return !c.ours && Number(c.price) > 0 && parseNum(c.area) > 0; })
+      .map(function (c) { return { c: c, ppm: Number(c.price) / parseNum(c.area) }; })
+      .sort(function (a, b) { return a.ppm - b.ppm; });
+    if (!feat(s).slider || !area || list.length < 2) { sec.style.display = 'none'; return; }
+    sec.style.display = '';
+
+    // границы: цены конкурентов в пересчёте на площадь объекта и ваш диапазон, с запасом 5%
+    var marks = list.map(function (x) { return x.ppm * area; });
+    [s.sma.priceFrom, s.sma.priceTo].forEach(function (v) { if (Number(v)) marks.push(Number(v)); });
+    var step = 50000;
+    var min = Math.floor(Math.min.apply(null, marks) * 0.95 / step) * step;
+    var max = Math.ceil(Math.max.apply(null, marks) * 1.05 / step) * step;
+    if (slider.id !== currentId) {
+      var ours = (s.sma.competitors || []).filter(function (c) { return c.ours && Number(c.price); })[0];
+      var from = Number(s.sma.priceFrom), to = Number(s.sma.priceTo);
+      slider = { id: currentId, price: ours ? Number(ours.price) : (from && to ? (from + to) / 2 : marks[Math.floor(list.length / 2)]) };
+    }
+    var start = Math.min(max, Math.max(min, Math.round(slider.price / step) * step));
+
+    var body = sec.querySelector('.x-body');
+    body.innerHTML = '<p class="intro-text" style="margin-bottom:24px">Передвиньте ползунок и посмотрите, какие квартиры покупатель увидит дешевле вашей. Сравнение идёт по цене за м², потому что площади разные.</p>'
+      + '<div class="pp-box"><div class="pp-price" id="ppPrice"></div><div class="pp-sub" id="ppPpm"></div>'
+      + '<input type="range" class="pp-range" id="ppRange" aria-label="Цена вашей квартиры" min="' + min + '" max="' + max + '" step="' + step + '" value="' + start + '">'
+      + '<div class="pp-scale"><span>' + fmtPrice(min) + '</span><span>' + fmtPrice(max) + '</span></div>'
+      + '<div class="pp-count" id="ppCount"></div><div id="ppList"></div></div>';
+
+    function update() {
+      var price = Number($('ppRange').value), ppm = price / area;
+      slider.price = price;
+      var cheaper = list.filter(function (x) { return x.ppm < ppm; });
+      $('ppPrice').textContent = money(price);
+      $('ppPpm').textContent = money(ppm) + ' за м²';
+      $('ppCount').innerHTML = cheaper.length
+        ? 'Дешевле за м²: <strong>' + cheaper.length + ' из ' + list.length + '</strong> квартир в этом анализе'
+        : 'Среди <strong>' + list.length + '</strong> квартир в этом анализе нет ни одной дешевле за м²';
+      $('ppList').innerHTML = (cheaper.length ? '<div style="margin-top:14px"></div>' : '') + cheaper.map(function (x) {
+        var c = x.c, name = escHtml(c.address || 'Без адреса');
+        if (/^https?:\/\//i.test(c.url || '')) name = '<a href="' + escAttr(c.url) + '" target="_blank" rel="noopener">' + name + '</a>';
+        return '<div class="pp-row"><div>' + name + '<div class="pp-sub">' + escHtml([c.area + ' м²', c.floor ? c.floor + ' эт.' : '', c.condition].filter(Boolean).join(' · ')) + '</div></div>'
+          + '<div>' + money(c.price) + '<div class="pp-sub">' + money(x.ppm) + '/м²</div></div></div>';
+      }).join('');
+    }
+    $('ppRange').oninput = update;
+    update();
+  }
+
+  /* ── 2. наблюдения на месте ── */
+  function photoSrc(path) { return previews[path] || path; }
+  function renderOnsite(s) {
+    var sec = section('onsiteSection', 'Личный осмотр', 'Что я увидел на месте', 'compSection');
+    var list = ((s.sma && s.sma.competitors) || []).filter(function (c) {
+      return c.visited && !c.ours && (c.onsitePhoto || (c.onsitePlus || '').trim() || (c.onsiteMinus || '').trim());
+    });
+    if (!feat(s).onsite || !list.length) { sec.style.display = 'none'; return; }
+    sec.style.display = '';
+    function block(label, text) {
+      return (text || '').trim() ? '<div class="os-label">' + label + '</div><div class="os-text">' + escHtml(text.trim()) + '</div>' : '';
+    }
+    sec.querySelector('.x-body').innerHTML = '<div class="os-grid">' + list.map(function (c) {
+      var img = c.onsitePhoto ? '<img src="' + escAttr(photoSrc(c.onsitePhoto)) + '" data-path="' + escAttr(c.onsitePhoto) + '" alt="Фото с осмотра" loading="lazy">' : '';
+      return '<article class="os-card">' + img + '<div class="os-body"><div class="os-addr">' + escHtml(c.address || 'Без адреса') + '</div>'
+        + '<div class="os-meta">' + escHtml([c.area ? c.area + ' м²' : '', Number(c.price) ? money(c.price) : ''].filter(Boolean).join(' · ')) + '</div>'
+        + block('Сильнее вашей квартиры', c.onsitePlus) + block('Слабее вашей квартиры', c.onsiteMinus) + '</div></article>';
+    }).join('') + '</div>';
+    // пока GitHub Pages не пересобрался, берём фото напрямую из репозитория
+    sec.querySelectorAll('img[data-path]').forEach(function (im) {
+      im.onerror = function () { im.onerror = null; im.src = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + im.dataset.path; };
+    });
+  }
+
+  /* ── панель: выключатели ── */
+  function mountToggles() {
+    if ($('xToggles')) return;
+    var anchor = $('e-comps').closest('.edit-group');
+    var g = document.createElement('div');
+    g.className = 'edit-group'; g.id = 'xToggles';
+    g.innerHTML = '<div class="edit-group-title">Блоки для клиента</div>'
+      + '<label class="x-toggle"><input type="checkbox" id="x-slider"> <span>Ползунок «Ваша цена среди конкурентов»</span></label>'
+      + '<label class="x-toggle"><input type="checkbox" id="x-onsite"> <span>«Что я увидел на месте»</span></label>'
+      + '<div class="auto-calc" id="x-hint"></div>';
+    anchor.parentNode.insertBefore(g, anchor);
+    ['slider', 'onsite'].forEach(function (k) {
+      $('x-' + k).onchange = function () {
+        var s = cur(); if (!s) return;
+        if (!s.sma) s.sma = {};
+        if (!s.sma.features) s.sma.features = {};
+        s.sma.features[k] = this.checked;
+        window.render(); debounceSave();
+      };
+    });
+  }
+  function hint(s) {
+    var h = $('x-hint'); if (!h) return;
+    var comps = (s.sma && s.sma.competitors) || [], notes = [];
+    var priced = comps.filter(function (c) { return !c.ours && Number(c.price) > 0 && parseNum(c.area) > 0; }).length;
+    if (feat(s).slider && (!parseNum(s.area) || priced < 2)) notes.push('Ползунок появится, когда будут площадь объекта и минимум 2 конкурента с ценой и площадью.');
+    if (feat(s).onsite && !comps.some(function (c) { return c.visited && !c.ours && (c.onsitePhoto || c.onsitePlus || c.onsiteMinus); })) notes.push('Блок осмотра появится, когда у осмотренного конкурента будет фото или заметка.');
+    h.textContent = notes.join(' ');
+  }
+
+  /* ── панель: заметки и фото у каждого конкурента ── */
+  function decorateComps() {
+    var s = cur(); if (!s) return;
+    var comps = (s.sma && s.sma.competitors) || [];
+    document.querySelectorAll('#e-comps .edit-comp-block').forEach(function (block, i) {
+      var c = comps[i]; if (!c) return;
+      var d = document.createElement('div'); d.className = 'x-onsite';
+      d.innerHTML = '<div class="auto-calc" style="margin-bottom:8px">Осмотр: клиент увидит это, если отмечено «Посмотрел лично» и включён блок.</div>'
+        + '<div class="edit-row"><label class="edit-label">Сильнее квартиры клиента</label><textarea class="edit-textarea" data-c="' + i + '" data-f="onsitePlus" rows="2">' + escHtml(c.onsitePlus || '') + '</textarea></div>'
+        + '<div class="edit-row"><label class="edit-label">Слабее квартиры клиента</label><textarea class="edit-textarea" data-c="' + i + '" data-f="onsiteMinus" rows="2">' + escHtml(c.onsiteMinus || '') + '</textarea></div>'
+        + '<div class="edit-row"><label class="edit-label">Ваше фото</label>'
+        + (c.onsitePhoto ? '<img src="' + escAttr(photoSrc(c.onsitePhoto)) + '" alt=""><button type="button" class="btn-add x-del" style="margin-bottom:6px">Убрать фото</button>' : '')
+        + '<input type="file" accept="image/*" class="x-file" style="font-size:12px;max-width:100%"><div class="auto-calc x-status"></div></div>';
+      block.appendChild(d);
+      d.querySelectorAll('textarea').forEach(function (t) { t.onchange = function () { saveFromPanel(); }; });
+      var del = d.querySelector('.x-del');
+      if (del) del.onclick = function () { delete c.onsitePhoto; window.renderCompPanel(); window.render(); debounceSave(); };
+      d.querySelector('.x-file').onchange = function () {
+        if (this.files[0]) upload(this.files[0], currentId, c, d.querySelector('.x-status'));
+      };
+    });
+  }
+
+  // уменьшаем до 1400px; перекодирование заодно убирает из файла геометку и прочие метаданные
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Не удалось открыть файл. Попробуйте JPG или PNG.')); };
+      img.src = url;
+    });
+  }
+  async function upload(file, objId, comp, status) {
+    status.textContent = 'Загружаю фото…';
+    try {
+      var dataUrl = await shrink(file);
+      var path = PHOTO_DIR + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      var r = await fetch('https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + path, {
+        method: 'PUT',
+        headers: { 'Authorization': 'Bearer ' + getToken(), 'Accept': 'application/vnd.github+json' },
+        body: JSON.stringify({ message: 'Add SMA photo', content: dataUrl.split(',')[1], branch: GH_BRANCH })
+      });
+      if (!r.ok) throw new Error('GitHub не принял фото, ошибка ' + r.status);
+      var s = allData.objects[objId];
+      if (!s || s.sma.competitors.indexOf(comp) < 0) throw new Error('Конкурент изменился, загрузите фото ещё раз.');
+      previews[path] = dataUrl;
+      comp.onsitePhoto = path;
+      debounceSave();
+      if (currentId === objId) { window.renderCompPanel(); window.render(); }
+    } catch (e) { status.textContent = e.message || 'Не удалось загрузить фото'; }
+  }
+
+  /* ── хуки ── */
+  var origRender = window.render;
+  window.render = function () {
+    origRender.apply(this, arguments);
+    var s = cur(); if (!s) return;
+    try { renderSlider(s); renderOnsite(s); hint(s); } catch (e) { console.error(e); }
+  };
+  var origComp = window.renderCompPanel;
+  window.renderCompPanel = function () { origComp.apply(this, arguments); try { decorateComps(); } catch (e) { console.error(e); } };
+  var origPopulate = window.populatePanel;
+  window.populatePanel = function () {
+    mountToggles();
+    origPopulate.apply(this, arguments);
+    var s = cur(); if (!s) return;
+    $('x-slider').checked = !!feat(s).slider;
+    $('x-onsite').checked = !!feat(s).onsite;
+    hint(s);
+  };
+})();
+</script>
 </body>
 </html>

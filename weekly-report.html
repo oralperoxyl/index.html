@@ -253,6 +253,7 @@
     .comp-status.active { color: #2D8A4E; }
     .comp-status.sold { color: var(--muted); text-decoration: line-through; }
     .comp-status.reduced { color: #C0392B; }
+    .comp-status.withdrawn { color: var(--muted); }
 
     /* ── COMPETITOR CARDS (mobile) ── */
     .comp-table-wrap { overflow-x: auto; }
@@ -1401,7 +1402,8 @@ function render() {
   document.getElementById('compCards').innerHTML = w.competitors.length
     ? w.competitors.map(c => {
       const isSold = c.status === 'sold';
-      const cls = (c.ours ? ' our-object' : '') + (isSold ? ' sold-card' : '');
+      const isOff = isSold || c.status === 'withdrawn';
+      const cls = (c.ours ? ' our-object' : '') + (isOff ? ' sold-card' : '');
       const addrTag = c.url
         ? `<a href="${escHtml(c.url)}" target="_blank" class="comp-card-addr">${escHtml(c.address)}</a>`
         : `<span class="comp-card-addr">${escHtml(c.address)}</span>`;
@@ -1558,10 +1560,11 @@ function renderCompPanel() {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="edit-row"><label class="edit-label">Статус</label>
-          <select class="edit-select" data-comp="${i}" data-field="status" onchange="saveFromPanel()">
+          <select class="edit-select" data-comp="${i}" data-field="status" onchange="syncStatusText(this);saveFromPanel()">
             <option value="active" ${c.status==='active'?'selected':''}>В продаже</option>
             <option value="sold" ${c.status==='sold'?'selected':''}>Продана</option>
             <option value="reduced" ${c.status==='reduced'?'selected':''}>Снижение</option>
+            <option value="withdrawn" ${c.status==='withdrawn'?'selected':''}>Снято с продажи</option>
           </select>
         </div>
         <div class="edit-row"><label class="edit-label">Текст статуса</label><input class="edit-input" data-comp="${i}" data-field="statusText" value="${escAttr(c.statusText)}" onchange="saveFromPanel()"></div>
@@ -1718,6 +1721,13 @@ function importSelectedFromSma() {
   });
   hideSmaImport();
   renderCompPanel(); render(); debounceSave();
+}
+
+// Текст статуса меняется вместе со списком, если вы не вписывали свой
+function syncStatusText(sel) {
+  const input = document.querySelector(`[data-comp="${sel.dataset.comp}"][data-field="statusText"]`);
+  const defaults = ['', ...Array.from(sel.options, o => o.text)];
+  if (input && defaults.includes(input.value.trim())) input.value = sel.options[sel.selectedIndex].text;
 }
 
 // ─── SMA SYNC (одна кнопка: СМА ⇄ конкуренты недели) ───
