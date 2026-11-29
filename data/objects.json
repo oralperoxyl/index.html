@@ -1671,7 +1671,7 @@
         "weeks": [
           {
             "week": 1,
-            "period": "",
+            "period": "2",
             "dayOnMarket": 7,
             "price": "6400000",
             "stats": {
