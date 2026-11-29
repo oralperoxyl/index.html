@@ -1513,8 +1513,8 @@
             "adViews": "382",
             "url": "https://spb.cian.ru/sale/flat/336805226/",
             "comment": "",
-            "ours": false,
-            "visited": false
+            "ours": true,
+            "visited": true
           }
         ],
         "recommendations": [
