@@ -1737,7 +1737,7 @@
                 "price": "7 500 000 ₽",
                 "status": "withdrawn",
                 "statusText": "Снято с продажи",
-                "note": "",
+                "note": "Истек срок размещения, видимо агент не уследил и не продлил размещение. ",
                 "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_415_m_1115_et._8441453870",
                 "ours": false,
                 "isNew": false
