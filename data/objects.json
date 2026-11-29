@@ -1749,13 +1749,18 @@
                 "price": "6 975 000 ₽",
                 "status": "active",
                 "statusText": "В продаже",
-                "note": "Со слов агента, за последнюю неделю не было новых просмотров. ",
+                "note": "Со слов агента, за последнюю неделю не было новых просмотров. Готовы начинать торговаться. ",
                 "url": "https://spb.cian.ru/sale/flat/336089143/",
                 "ours": false,
                 "isNew": false
               }
             ],
-            "recommendations": [],
+            "recommendations": [
+              {
+                "title": "",
+                "text": ""
+              }
+            ],
             "summary": ""
           }
         ]
