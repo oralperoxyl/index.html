@@ -1667,7 +1667,99 @@
           }
         ]
       },
-      "reports": null,
+      "reports": {
+        "weeks": [
+          {
+            "week": 1,
+            "period": "",
+            "dayOnMarket": 0,
+            "price": "",
+            "stats": {
+              "views": 0,
+              "calls": 0,
+              "showings": 0,
+              "offers": 0
+            },
+            "feedback": [],
+            "competitors": [
+              {
+                "address": "город Тельмана, Парковая улица, 6к1",
+                "rooms": "1",
+                "area": "34",
+                "price": "7 550 000 ₽",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_34_m_217_et._8348441673",
+                "ours": false,
+                "isNew": false
+              },
+              {
+                "address": "город Тельмана, Парковая улица, 6к1",
+                "rooms": "1",
+                "area": "38.5",
+                "price": "8 300 000 ₽",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "https://spb.cian.ru/sale/flat/335876580/",
+                "ours": false,
+                "isNew": false
+              },
+              {
+                "address": "город Тельмана, Парковая улица, 7",
+                "rooms": "1",
+                "area": "39",
+                "price": "8 530 000 ₽",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_39_m_613_et._8402500368",
+                "ours": false,
+                "isNew": false
+              },
+              {
+                "address": "город Тельмана, Парковая улица, 7",
+                "rooms": "1",
+                "area": "39",
+                "price": "8 200 000 ₽",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_39_m_612_et._8364599756",
+                "ours": false,
+                "isNew": false
+              },
+              {
+                "address": "город Тельмана, Парковая улица, 7",
+                "rooms": "1",
+                "area": "41.5",
+                "price": "7 500 000 ₽",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_415_m_1115_et._8441453870",
+                "ours": false,
+                "isNew": false
+              },
+              {
+                "address": "город Тельмана, ул. Невская, 1",
+                "rooms": "1",
+                "area": "40,1",
+                "price": "6 975 000 ₽",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "https://spb.cian.ru/sale/flat/336089143/",
+                "ours": false,
+                "isNew": false
+              }
+            ],
+            "recommendations": [],
+            "summary": ""
+          }
+        ]
+      },
       "estimate": {
         "propertyType": "1",
         "roomsCount": "1",
