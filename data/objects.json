@@ -5369,7 +5369,7 @@
             "rooms": "",
             "floor": "4/10",
             "condition": "Евро ремонт",
-            "price": 11790000,
+            "price": 11650000,
             "ppm": 315000,
             "bargain": "11500000",
             "adDate": "С 25.09.2026",
@@ -5472,7 +5472,9 @@
             "url": "",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           }
         ],
         "recommendations": [],
