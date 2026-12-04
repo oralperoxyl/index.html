@@ -5551,6 +5551,25 @@
             "visited": false,
             "onsitePlus": "",
             "onsiteMinus": ""
+          },
+          {
+            "address": "",
+            "agent": "",
+            "area": "",
+            "rooms": "",
+            "floor": "",
+            "condition": "",
+            "price": 0,
+            "ppm": 0,
+            "bargain": "",
+            "adDate": "",
+            "adViews": "",
+            "url": "https://spb.cian.ru/sale/flat/336980070",
+            "comment": "",
+            "ours": false,
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           }
         ],
         "recommendations": [],
