@@ -5364,7 +5364,7 @@
         "competitors": [
           {
             "address": "Санкт-Петербург, Приморский район, Новоколомяжский проспект, 4к1",
-            "agent": "",
+            "agent": "Агент Ирина",
             "area": "40",
             "rooms": "",
             "floor": "4/10",
@@ -5377,7 +5377,9 @@
             "url": "https://www.avito.ru/sankt-peterburg/kvartiry/1-k._kvartira_40_m_410_et._8283571089",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Приморский район, улица Щербакова, 11",
@@ -5394,7 +5396,9 @@
             "url": "https://spb.cian.ru/sale/flat/336440339/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Приморский район, проспект Сизова, 25",
@@ -5411,7 +5415,9 @@
             "url": "https://spb.cian.ru/sale/flat/335084946/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Приморский район, проспект Сизова, 25",
@@ -5428,7 +5434,9 @@
             "url": "https://spb.cian.ru/sale/flat/335448523/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Приморский район, проспект Сизова, 25",
@@ -5445,7 +5453,9 @@
             "url": "https://spb.cian.ru/sale/flat/334882893/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           }
         ],
         "recommendations": [],
