@@ -5352,6 +5352,22 @@
           "based_on": "С учётом предложений и сделок"
         }
       }
+    },
+    "ул-вербная-19к1": {
+      "address": "ул. Вербная, 19к1",
+      "area": 0,
+      "rooms": 0,
+      "floor": "",
+      "location": "",
+      "date": "4 декабря 2026 г.",
+      "sma": {
+        "competitors": [],
+        "recommendations": [],
+        "priceFrom": 0,
+        "priceTo": 0
+      },
+      "strategy": null,
+      "reports": null
     }
   }
 }
