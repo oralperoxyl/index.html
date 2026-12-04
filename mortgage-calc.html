@@ -43,6 +43,13 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:15
 .wrap{max-width:860px;margin:0 auto;padding:40px 40px 80px}
 .params-block{background:var(--dark);border-radius:14px;padding:28px;margin-bottom:32px}
 .params-title{font-family:var(--serif);font-size:17px;color:#E5E5E5;margin-bottom:20px}
+.ev-row{display:grid;grid-template-columns:70px 1fr 1.3fr 1.1fr 32px;gap:8px;align-items:center;margin-bottom:8px}
+.ev-row input,.ev-row select{background:rgba(255,255,255,0.1);border:none;border-radius:8px;padding:9px 10px;font-family:var(--sans);font-size:13px;color:#fff;outline:none;width:100%;min-width:0}
+.ev-row select option{color:#1A1A1A}
+.ev-row button{background:none;border:none;color:rgba(229,229,229,0.5);font-size:16px;cursor:pointer}
+.ev-cap{font-size:10px;color:rgba(229,229,229,0.4);margin:0 0 4px}
+@media(max-width:640px){.ev-row{grid-template-columns:1fr 1fr;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08)}.ev-row button{justify-self:end}}
+.sc-sub b{font-weight:500;color:#1A1A1A}
 .params-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:640px){.params-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:380px){.params-grid{grid-template-columns:1fr}}
@@ -183,6 +190,12 @@ table.dtbl input.cell-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px r
       <div class="pf"><label>Начало (мм.гггг)</label><input id="ps" type="text" id="ps" placeholder="мм.гггг"><small>Месяц первого платежа</small></div>
       <div class="pf"><label>Досрочное ₽/мес.</label><input id="pe" type="text" inputmode="numeric" value="0"><small>Базовое доп. погашение</small></div>
     </div>
+    <div id="ev-block" style="margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08)">
+      <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(229,229,229,0.5);margin-bottom:6px">Досрочные погашения по месяцам</div>
+      <div style="font-size:12px;color:rgba(229,229,229,0.4);font-weight:300;line-height:1.6;margin-bottom:12px">Например: с 3-го платежа внести 500 000 ₽ и уменьшить платёж, а с 5-го ещё 300 000 ₽ и снова уменьшить платёж. Номер месяца считается от первого платежа.</div>
+      <div id="ev-list"></div>
+      <button type="button" onclick="addEv()" style="margin-top:8px;padding:8px 16px;background:none;border:1px dashed rgba(255,255,255,0.3);border-radius:999px;font-family:var(--sans);font-size:12px;color:#E5E5E5;cursor:pointer">+ Добавить досрочное погашение</button>
+    </div>
     <div style="margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:14px">
       <button onclick="runCalc()" id="calc-btn" style="padding:11px 28px;background:#fff;border:none;border-radius:999px;font-family:var(--sans);font-size:14px;font-weight:500;color:var(--dark);cursor:pointer;transition:all .2s">Рассчитать</button>
       <span id="calc-status" style="font-size:12px;color:rgba(229,229,229,0.4);font-weight:300"></span>
@@ -260,6 +273,7 @@ function ml(m,y){return MON[m-1]+' '+y;}
 function sv(k,v){try{localStorage.setItem('mc2_'+k,JSON.stringify(v));}catch(e){}}
 function lv(k,d){try{var r=localStorage.getItem('mc2_'+k);return r?JSON.parse(r):d;}catch(e){return d;}}
 var EO={};
+var EV=lv('ev',[]);
 var TR=lv('tr',{});
 function defT(){return{inc:400000,sp2:100000};}
 // presets
@@ -270,6 +284,8 @@ Object.keys(PT).forEach(function(k){if(!TR[k])TR[k]=PT[k];});
 
 function pStart(){var p=document.getElementById('ps').value.split('.');return p.length===2?{m:+p[0],y:+p[1]}:{m:11,y:2024};}
 
+function annOf(bal,mr,n){return n>0?(mr>0?bal*mr*Math.pow(1+mr,n)/(Math.pow(1+mr,n)-1):bal/n):0;}
+
 function calcRows(){
   var amt=getRaw('pa');
   var rate=parseFloat((document.getElementById('pr').value||'0').replace(/[^0-9.,]/g,'').replace(',','.'))||0;
@@ -277,26 +293,36 @@ function calcRows(){
   var bE=getRaw('pe');
   var st=pStart();
   var mr=rate/100/12;
-  var ann=mr>0&&term>0?amt*mr*Math.pow(1+mr,term)/(Math.pow(1+mr,term)-1):0;
-  var rows=[],bal=amt,totI=0;
+  var ann=annOf(amt,mr,term),ann0=ann;
+  var rows=[],bal=amt,totI=0,totEv=0;
   var now=new Date(),ny=now.getFullYear(),nm=now.getMonth()+1;
   for(var i=0;i<term;i++){
-    if(bal<=0)break;
+    if(bal<=0.5)break;
     var d=addM(st.m,st.y,i);
     var k=d.y+'-'+d.m;
     var e=EO[k]!==undefined?EO[k]:bE;
     var int=bal*mr;
     var pri=Math.min(ann-int,bal);
     var ea=Math.min(e,Math.max(0,bal-pri));
-    var pay=ann+ea;
     var bB=bal;
     bal=Math.max(0,bal-pri-ea);
-    totI+=int;
+    // досрочные погашения из списка (номер месяца считается от первого платежа)
+    var evSum=0,newAnn=null;
+    EV.forEach(function(v){
+      var n=+v.m||0,sum=+v.sum||0;
+      if(!sum||!n||bal<=0)return;
+      if(!(i+1===n||(v.rep==='monthly'&&i+1>n)))return;
+      var x=Math.min(sum,bal);
+      bal-=x;evSum+=x;
+      if(v.mode==='pay'&&bal>0&&term-(i+1)>0){ann=annOf(bal,mr,term-(i+1));newAnn=ann;}
+    });
+    var pay=pri+int+ea+evSum;
+    totI+=int;totEv+=evSum;
     var past=(d.y<ny||(d.y===ny&&d.m<nm));
     var cur=(d.y===ny&&d.m===nm);
-    rows.push({i:i+1,m:d.m,y:d.y,k:k,bB:bB,int:int,pri:pri,ea:ea,pay:pay,bA:bal,past:past,cur:cur});
+    rows.push({i:i+1,m:d.m,y:d.y,k:k,bB:bB,int:int,pri:pri,ea:ea,evSum:evSum,newAnn:newAnn,pay:pay,bA:bal,past:past,cur:cur});
   }
-  return{rows:rows,ann:ann,totI:totI,amt:amt};
+  return{rows:rows,ann:ann0,lastAnn:ann,totI:totI,amt:amt,totEv:totEv};
 }
 
 function rSum(d){
@@ -304,7 +330,7 @@ function rSum(d){
   var ts=(y?y+' лет ':'')+(mo?mo+' мес.':'');
   var tsLong=at+' мес. / '+(y?y+' лет '+(mo?mo+' мес.':''):'');
   document.getElementById('sum').innerHTML=
-    '<div class="sc"><div class="sc-label">Ежемесячный платёж</div><div class="sc-val">'+fmt(d.ann)+'</div><div class="sc-sub">базовый аннуитет</div></div>'+
+    '<div class="sc"><div class="sc-label">Ежемесячный платёж</div><div class="sc-val">'+fmt(d.ann)+'</div><div class="sc-sub">'+(d.lastAnn&&Math.abs(d.lastAnn-d.ann)>1?'после досрочных: <b>'+fmt(d.lastAnn)+'</b>':'базовый аннуитет')+'</div></div>'+
     '<div class="sc"><div class="sc-label">Переплата</div><div class="sc-val red">'+fmt(d.totI)+'</div><div class="sc-sub">'+Math.round(d.totI/d.amt*100)+'% от суммы</div></div>'+
     '<div class="sc"><div class="sc-label">Реальный срок</div><div class="sc-val green">'+ts+'</div><div class="sc-sub">с досрочным</div></div>'+
     '<div class="sc"><div class="sc-label">Итого выплат</div><div class="sc-val">'+fmt(d.amt+d.totI)+'</div><div class="sc-sub">долг + проценты</div></div>';
@@ -337,7 +363,7 @@ function renderSchedulePage(d){
     h+='<td class="col-hide" style="color:#555">'+fmtK(r.bA)+'</td>';
     h+='<td style="color:#C0392B">'+fmtK(r.int)+'</td>';
     h+='<td class="col-hide" style="color:#555">'+fmtK(r.pri)+'</td>';
-    h+='<td style="padding:5px 8px"><input type="number" class="cell-in" value="'+Math.round(r.ea)+'" data-k="'+r.k+'" onchange="setE(this)" style="width:76px"></td>';
+    h+='<td style="padding:5px 8px"><input type="number" class="cell-in" value="'+Math.round(r.ea)+'" data-k="'+r.k+'" onchange="setE(this)" style="width:76px">'+(r.evSum?'<div style="font-size:10px;color:#0066FF;margin-top:3px;white-space:nowrap">+ '+fmtK(r.evSum)+(r.newAnn?', платёж '+fmtK(r.newAnn):'')+'</div>':'')+'</td>';
     h+='<td style="color:#1A1A1A;font-weight:500">'+fmtK(r.pay)+'</td>';
     h+='</tr>';
   });
@@ -508,8 +534,9 @@ function runCalc(){
   rSum(d);
   schedPage=1;
   renderSchedulePage(d);
-  if(document.getElementById('tab-tracker').classList.contains('on'))rTracker(d);
-  if(document.getElementById('tab-chart').classList.contains('on'))rChart(d);
+  var tp=document.getElementById('pnl-t'),cp=document.getElementById('pnl-c');
+  if(tp&&tp.classList.contains('on'))rTracker(d);
+  if(cp&&cp.classList.contains('on'))rChart(d);
   var btn=document.getElementById('calc-btn');
   var st=document.getElementById('calc-status');
   if(btn){btn.style.background='#2D8A4E';btn.style.color='#fff';btn.textContent='Готово';}
@@ -576,6 +603,35 @@ function go(){
 }
 
 ['pprice','pdown','pa','pe'].forEach(attachFmt);
+function saveEv(){sv('ev',EV);}
+function renderEv(){
+  var h='';
+  EV.forEach(function(v,i){
+    h+='<div class="ev-row">'
+      +'<div><div class="ev-cap">Месяц №</div><input type="text" inputmode="numeric" value="'+(v.m||'')+'" oninput="setEv('+i+',\'m\',this.value)"></div>'
+      +'<div><div class="ev-cap">Сумма, ₽</div><input type="text" inputmode="numeric" value="'+(v.sum?(+v.sum).toLocaleString('ru-RU'):'')+'" oninput="setEv('+i+',\'sum\',this.value,this)"></div>'
+      +'<div><div class="ev-cap">Что уменьшаем</div><select onchange="setEv('+i+',\'mode\',this.value)"><option value="pay"'+(v.mode==='pay'?' selected':'')+'>Платёж</option><option value="term"'+(v.mode==='term'?' selected':'')+'>Срок</option></select></div>'
+      +'<div><div class="ev-cap">Повтор</div><select onchange="setEv('+i+',\'rep\',this.value)"><option value="once"'+(v.rep!=='monthly'?' selected':'')+'>Один раз</option><option value="monthly"'+(v.rep==='monthly'?' selected':'')+'>Каждый месяц</option></select></div>'
+      +'<button type="button" aria-label="Удалить" onclick="delEv('+i+')">✕</button></div>';
+  });
+  document.getElementById('ev-list').innerHTML=h;
+}
+function addEv(){
+  var last=EV[EV.length-1];
+  EV.push({m:last?(+last.m||0)+2:3,sum:0,mode:'pay',rep:'once'});
+  saveEv();renderEv();
+}
+function delEv(i){EV.splice(i,1);saveEv();renderEv();go();}
+function setEv(i,f,val,el){
+  if(f==='m'||f==='sum'){
+    var n=parseInt(String(val).replace(/[^0-9]/g,''),10)||0;
+    EV[i][f]=n;
+    if(f==='sum'&&el)el.value=n?n.toLocaleString('ru-RU'):'';
+  }else EV[i][f]=val;
+  saveEv();go();
+}
+renderEv();
+
 document.querySelectorAll('.params-block input').forEach(function(i){
   if(i.id!=='pprice'&&i.id!=='pdown'&&i.id!=='pa'&&i.id!=='pe'){
     i.addEventListener('input',function(){var d=calcRows();rSum(d);});

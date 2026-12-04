@@ -737,12 +737,26 @@ function render(){
 }
 
 // ─── CHART: Price/m² by competitor ───
+// Цена после торга из поля «Торг»: берём только если там указана цена (50–100% от цены предложения).
+// Слова («есть», «возможен») и суммы скидки («500к») не учитываются — тогда считаем по цене предложения.
+function bargainPrice(c){
+  const t=String(c.bargain||'').replace(/\u00a0/g,' ');
+  const m=t.match(/(\d{1,3}(?:\s\d{3})+|\d+)(?:[.,](\d+))?\s*(млн|тыс|к|k)?/i);
+  if(!m)return 0;
+  let n=parseFloat(m[1].replace(/\s/g,'')+(m[2]?'.'+m[2]:''));
+  const u=(m[3]||'').toLowerCase();
+  if(u==='млн')n*=1e6;else if(u)n*=1e3;
+  const price=Number(c.price)||0;
+  return price&&n>=price*0.5&&n<=price?Math.round(n):0;
+}
+
 function renderChart(s, comps){
   const el=document.getElementById('chartContainer');
   const points=comps.filter(c=>c.price>0&&parseNum(c.area)>0).map((c,i)=>({
-    idx:i+1,ppm:calcPpm(c.price,c.area),label:c.address||'#'+(i+1),
-    ours:!!c.ours,price:c.price,area:c.area
+    idx:i+1,ppm:calcPpm(bargainPrice(c)||c.price,c.area),label:c.address||'#'+(i+1),
+    ours:!!c.ours,price:c.price,area:c.area,deal:bargainPrice(c)
   }));
+  const anyDeal=points.some(p=>p.deal);
 
   if(points.length<2){el.innerHTML='<p style="color:var(--muted);font-size:14px;padding:32px 0;">Добавьте минимум 2 конкурента с ценой и площадью</p>';return;}
 
@@ -813,7 +827,7 @@ function renderChart(s, comps){
     legHtml+='<div class="ch-leg-row">'
       +'<div class="ch-leg-num" style="background:'+numBg+';color:'+numCol+';">'+(i+1)+'</div>'
       +'<div class="ch-leg-addr" style="'+addrStyle+'">'+escHtml(p.label)+(isOurs?' \u2014 \u0432\u0430\u0448 \u043e\u0431\u044a\u0435\u043a\u0442':'')+'</div>'
-      +'<div class="ch-leg-price" style="'+priceStyle+'">'+fmtPrice(p.price)+' \u00b7 '+p.area+' \u043c\u00b2</div>'
+      +'<div class="ch-leg-price" style="'+priceStyle+'">'+(p.deal?'<span style="text-decoration:line-through;opacity:.5;margin-right:6px;">'+fmtPrice(p.price)+'</span>'+fmtPrice(p.deal):fmtPrice(p.price))+' \u00b7 '+p.area+' \u043c\u00b2</div>'
       +'</div>';
   });
 
@@ -821,7 +835,8 @@ function renderChart(s, comps){
     +'<div class="ch-area" style="height:'+plotH+'px;">'
     +gridHtml+zoneHtml+colsHtml
     +'</div></div></div>'
-    +'<div class="ch-legend">'+legHtml+'</div>';
+    +'<div class="ch-legend">'+legHtml+'</div>'
+    +(anyDeal?'<p style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6;">Цена за м\u00b2 на графике учитывает торг там, где он подтверждён; у остальных квартир \u2014 цена из объявления.</p>':'');
 }
 
 // ─── EDIT PANEL ───
