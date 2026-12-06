@@ -5711,7 +5711,7 @@
       },
       "strategy": {
         "priceFrom": 10200000,
-        "priceTo": 0,
+        "priceTo": 10800000,
         "comm1": 2.5,
         "comm2": 3,
         "comm3": 6,
