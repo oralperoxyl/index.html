@@ -807,7 +807,7 @@
     <!-- ATTACHMENTS -->
     <div class="edit-group">
       <div class="edit-group-title">Файлы для подтверждения аналитики</div>
-      <div class="save-hint" style="text-align:left;margin:0 0 12px;line-height:1.5;">Фото, скриншоты и PDF до 8 МБ. Файлы хранятся в закрытом хранилище и открываются только по персональной ссылке для собственника (кнопка ниже). Обычную ссылку на отчёт файлы не открывают.</div>
+      <div class="save-hint" style="text-align:left;margin:0 0 12px;line-height:1.5;">Фото, скриншоты и PDF до 8 МБ. Файлы хранятся в закрытом хранилище и удаляются сами через 30 дней после загрузки. Кнопка «копировать ссылку» в списке объектов уже добавляет к ссылке ключ доступа: отправьте её собственнику, и он откроет отчёт с файлами в любое удобное время. Ссылка без ключа файлы не открывает.</div>
       <div id="e-attach"></div>
       <label class="btn-add" style="display:block;text-align:center;box-sizing:border-box;">+ Прикрепить файл
         <input type="file" id="e-attach-file" accept="image/*,application/pdf" multiple style="display:none" onchange="uploadAttachments(this)">
@@ -1170,7 +1170,7 @@ function renderPicker() {
           <div style="font-size:12px;color:var(--muted);margin-top:2px;">Неделя ${weekNum} · ${escHtml(period)}</div>
         </a>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
-          <!-- Кнопка «Ссылка» убрана: данные отчётов хранятся локально в браузере агента, у клиента по ссылке открывался пустой отчёт. Вернуть после переноса данных в облако. -->
+          <button onclick="copyLink('${id}',this)" style="font-size:11px;color:var(--text);background:none;border:1px solid var(--border);border-radius:3px;cursor:pointer;padding:4px 10px;">Ссылка клиенту</button>
           <button onclick="copyDashboard('${id}',this)" style="font-size:11px;color:#2D8A4E;background:none;border:1px solid rgba(45,138,78,0.25);border-radius:3px;cursor:pointer;padding:4px 10px;">Дашборд клиента</button>
           <button onclick="deleteObject('${id}')" style="font-size:11px;color:#C0392B;background:none;border:none;cursor:pointer;padding:4px 8px;">✕</button>
         </div>
@@ -1240,8 +1240,17 @@ async function deleteObject(id) {
   renderPicker();
 }
 
-function copyLink(id, btn) {
-  const url = window.location.origin + window.location.pathname + '?id=' + id;
+async function copyLink(id, btn) {
+  let url = window.location.origin + window.location.pathname + '?id=' + id;
+  // если в отчёте есть файлы — ключ доступа добавляется сам, собственнику уходит одна готовая ссылка
+  const o0 = allData.objects[id];
+  const hasFiles = !!(o0 && o0.reports && (o0.reports.weeks || []).some(w => (w.attachments || []).length));
+  if (hasFiles && getToken()) {
+    try {
+      const r = await attCall('link', id);
+      if (r.ok) url += '&k=' + (await r.json()).key;
+    } catch (e) { /* без ключа: текст отчёта откроется, файлы нет */ }
+  }
   try {
     navigator.clipboard.writeText(url).then(() => {
       const o = btn.textContent; btn.textContent = '✓'; btn.style.color = '#2D8A4E';
@@ -1281,7 +1290,7 @@ function openObject(id, weekIdx) {
   }
   backLink.style.display = isEditMode ? '' : 'none';
   // Update URL without reload
-  try { history.pushState({view:'object', id: id}, '', window.location.pathname + '?id=' + id + (isEditMode ? '&edit=1' : '')); } catch(e) {}
+  try { history.pushState({view:'object', id: id}, '', window.location.pathname + '?id=' + id + (ACCESS_KEY ? '&k=' + ACCESS_KEY : '') + (isEditMode ? '&edit=1' : '')); } catch(e) {}
   render();
   if (editPanel.classList.contains('open')) populatePanel();
 }
@@ -1664,12 +1673,23 @@ function renderAttachments(w) {
     if (currentId !== id || box.querySelectorAll('.att-card').length !== list.length) return;
     box.querySelectorAll('.att-card').forEach(el => {
       const a = list[+el.dataset.i], s = attSigned[a.path];
-      if (!s) { el.querySelector('small').textContent = ok ? 'Файл недоступен' : 'Ссылка устарела, попросите у агента новую'; return; }
+      if (!s) { el.querySelector('small').textContent = ok ? 'Срок хранения файла истёк' : 'Ссылка устарела, попросите у агента новую'; return; }
       el.href = s.url;
       const im = el.querySelector('img'); if (im && !im.getAttribute('src')) im.src = s.url;
     });
   }).catch(() => {});
 }
+
+// временные ссылки на файлы живут час: пока страница открыта или вкладка вернулась в фокус, обновляем их сами
+function refreshAttachments() {
+  if (!currentId || !(getToken() || ACCESS_KEY)) return;
+  const lim = Date.now() + 10 * 60000;
+  Object.keys(attSigned).forEach(p => { if (attSigned[p].exp < lim) delete attSigned[p]; });
+  const w = getCurrentWeek();
+  if (w && (w.attachments || []).length) renderAttachments(w);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshAttachments(); });
+setInterval(refreshAttachments, 45 * 60000);
 
 function renderAttachPanel() {
   const w = getCurrentWeek();
