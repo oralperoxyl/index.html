@@ -1782,7 +1782,15 @@
               "showings": 0,
               "offers": 0
             },
-            "feedback": [],
+            "feedback": [
+              {
+                "name": "",
+                "date": "",
+                "verdict": "thinking",
+                "verdictText": "Думают",
+                "text": ""
+              }
+            ],
             "competitors": [
               {
                 "address": "город Тельмана, Парковая улица, 6к1",
