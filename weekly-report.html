@@ -434,6 +434,15 @@
       border: 1px solid var(--border);
     }
 
+    .att-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+    .att-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: block; color: inherit; text-decoration: none; }
+    .att-card img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #eee; }
+    .att-pdf { display: flex; align-items: center; justify-content: center; aspect-ratio: 4/3; background: #F3F3F1; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); }
+    .att-cap { padding: 14px 16px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+    .att-cap small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .edit-att-block { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+    .edit-att-block img { width: 120px; height: 90px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 8px; }
+    .att-name { font-size: 12px; color: var(--muted); margin-bottom: 8px; overflow-wrap: anywhere; }
     .btn-add {
       font-family: var(--sans);
       font-size: 12px; font-weight: 500;
@@ -686,6 +695,13 @@
   </div>
 </section>
 
+<!-- ATTACHMENTS -->
+<section class="report-section" id="attachSection" style="display:none;">
+  <div class="section-label">05 — Подтверждение</div>
+  <h2 class="section-title">Материалы к аналитике</h2>
+  <div class="att-grid" id="attachList"></div>
+</section>
+
 <!-- PICKER -->
 <div id="pickerContainer" style="max-width:600px;margin:0 auto;padding:80px 40px;display:none;"></div>
 
@@ -788,6 +804,18 @@
       </div>
     </div>
 
+    <!-- ATTACHMENTS -->
+    <div class="edit-group">
+      <div class="edit-group-title">Файлы для подтверждения аналитики</div>
+      <div class="save-hint" style="text-align:left;margin:0 0 12px;line-height:1.5;">Фото, скриншоты и PDF до 8 МБ. Файлы хранятся в закрытом хранилище и открываются только по персональной ссылке для собственника (кнопка ниже). Обычную ссылку на отчёт файлы не открывают.</div>
+      <div id="e-attach"></div>
+      <label class="btn-add" style="display:block;text-align:center;box-sizing:border-box;">+ Прикрепить файл
+        <input type="file" id="e-attach-file" accept="image/*,application/pdf" multiple style="display:none" onchange="uploadAttachments(this)">
+      </label>
+      <button class="btn-add" style="margin-top:8px;" onclick="copyClientLinkWithFiles(this)">Ссылка с файлами для собственника</button>
+      <div class="save-hint" id="e-attach-status" style="text-align:left;"></div>
+    </div>
+
     <!-- RECOMMENDATIONS -->
     <div class="edit-group">
       <div class="edit-group-title">Рекомендации</div>
@@ -869,7 +897,7 @@ const pickerEl = document.getElementById('pickerContainer');
 const loadingBar = document.getElementById('loadingBar');
 const syncDot = document.getElementById('syncDot');
 const syncText = document.getElementById('syncText');
-const reportEls = ['heroSection','statsSection','feedbackSection','compSection','recSection'];
+const reportEls = ['heroSection','statsSection','feedbackSection','compSection','recSection','attachSection'];
 
 // ─── GITHUB API ───
 function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch(e) { return ''; } }
@@ -1433,6 +1461,8 @@ function render() {
       <div><div class="rec-title">${escHtml(r.title)}</div><div class="rec-text rich">${fmtRich(r.text)}</div></div>
     </div>`).join('');
 
+  renderAttachments(w);
+
   const sumEl = document.getElementById('summaryText');
   sumEl.classList.add('rich');
   sumEl.innerHTML = fmtRich(w.summary) || 'Резюме будет добавлено';
@@ -1480,6 +1510,7 @@ function populatePanel() {
   renderFeedbackPanel();
   renderCompPanel();
   renderRecPanel();
+  renderAttachPanel();
 }
 
 function renderWeekNav() {
@@ -1579,6 +1610,149 @@ function renderCompPanel() {
     </div>`).join('');
 }
 
+// ─── ATTACHMENTS ───
+// Файлы лежат в закрытом хранилище Supabase. Собственник открывает их по персональной ссылке (?k=...),
+// владелец — по своему токену GitHub. Временные ссылки на файлы живут час.
+const ATT_API = 'https://pogmpmbgddljujzumvnr.supabase.co/functions/v1/attachments';
+const ATT_MAX = 8 * 1024 * 1024;
+const ACCESS_KEY = new URLSearchParams(window.location.search).get('k') || '';
+const attPreviews = {};   // миниатюры только что загруженных фото
+const attSigned = {};     // path -> { url, exp }
+
+function attCall(action, id, opts) {
+  opts = opts || {};
+  const headers = {};
+  if (getToken()) headers['Authorization'] = 'Bearer ' + getToken();
+  if (opts.type) headers['Content-Type'] = opts.type;
+  return fetch(ATT_API + '?action=' + action + '&id=' + encodeURIComponent(id) + (opts.ext ? '&ext=' + opts.ext : ''), {
+    method: 'POST', headers, body: opts.body !== undefined ? opts.body : JSON.stringify(opts.json || {})
+  });
+}
+
+async function signAttachments(id, list) {
+  const now = Date.now();
+  const need = list.filter(a => !(attSigned[a.path] && attSigned[a.path].exp > now + 60000)).map(a => a.path);
+  if (need.length) {
+    const r = await attCall('sign', id, { json: { key: ACCESS_KEY, paths: need } });
+    if (r.status === 403) return false;
+    if (r.ok) {
+      const j = await r.json();
+      Object.keys(j.urls || {}).forEach(p => { attSigned[p] = { url: j.urls[p], exp: now + 55 * 60000 }; });
+    }
+  }
+  return true;
+}
+
+function renderAttachments(w) {
+  const sec = document.getElementById('attachSection');
+  const list = w.attachments || [];
+  if (!list.length) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const box = document.getElementById('attachList');
+  const id = currentId;
+  const hasAccess = !!(getToken() || ACCESS_KEY);
+  const card = (a, i) => {
+    const cap = (a.caption || '').trim();
+    const head = a.type === 'pdf'
+      ? '<div class="att-pdf">PDF</div>'
+      : `<img data-i="${i}" alt="${escAttr(cap || 'Материал к аналитике')}" loading="lazy"${attPreviews[a.path] ? ' src="' + escAttr(attPreviews[a.path]) + '"' : ''}>`;
+    return `<a class="att-card" data-i="${i}" target="_blank" rel="noopener">${head}<div class="att-cap">${cap ? escHtml(cap) : escHtml(a.name || 'Файл')}<small>${hasAccess ? (a.type === 'pdf' ? 'Открыть PDF' : 'Открыть в полном размере') : 'Файл открывается по персональной ссылке от агента'}</small></div></a>`;
+  };
+  box.innerHTML = list.map(card).join('');
+  if (!hasAccess) return;
+  signAttachments(id, list).then(ok => {
+    if (currentId !== id || box.querySelectorAll('.att-card').length !== list.length) return;
+    box.querySelectorAll('.att-card').forEach(el => {
+      const a = list[+el.dataset.i], s = attSigned[a.path];
+      if (!s) { el.querySelector('small').textContent = ok ? 'Файл недоступен' : 'Ссылка устарела, попросите у агента новую'; return; }
+      el.href = s.url;
+      const im = el.querySelector('img'); if (im && !im.getAttribute('src')) im.src = s.url;
+    });
+  }).catch(() => {});
+}
+
+function renderAttachPanel() {
+  const w = getCurrentWeek();
+  document.getElementById('e-attach').innerHTML = (w.attachments || []).map((a, i) => `
+    <div class="edit-att-block">
+      <button class="btn-remove" onclick="removeAttachment(${i})">✕</button>
+      ${a.type === 'pdf' || !attPreviews[a.path] ? '' : `<img src="${escAttr(attPreviews[a.path])}" alt="">`}
+      <div class="att-name">${a.type === 'pdf' ? 'PDF · ' : ''}${escHtml(a.name || '')}</div>
+      <label class="edit-label">Что подтверждает (увидит собственник)</label>
+      <input class="edit-input" data-att="${i}" value="${escAttr(a.caption || '')}" placeholder="Например: статистика просмотров ЦИАН" onchange="saveFromPanel()">
+    </div>`).join('');
+}
+
+// уменьшаем до 2000 px; перекодирование заодно убирает из снимка геометку и прочие метаданные
+function shrinkImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(blob => blob ? resolve({ blob, preview: cv.toDataURL('image/jpeg', 0.3) }) : reject(new Error('Не удалось обработать: ' + file.name)), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Не удалось открыть изображение: ' + file.name)); };
+    img.src = url;
+  });
+}
+
+async function uploadAttachments(input) {
+  const files = Array.from(input.files || []);
+  input.value = '';
+  const st = document.getElementById('e-attach-status');
+  const objId = currentId, w = getCurrentWeek();
+  if (!w.attachments) w.attachments = [];
+  const errors = [];
+  for (const f of files) {
+    try {
+      const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+      if (!isPdf && !f.type.startsWith('image/')) throw new Error(f.name + ': можно только фото и PDF');
+      if (isPdf && f.size > ATT_MAX) throw new Error(f.name + ': PDF больше 8 МБ');
+      st.textContent = 'Загружаю: ' + f.name + '…';
+      let body = f, preview = '';
+      if (!isPdf) { const s = await shrinkImage(f); body = s.blob; preview = s.preview; }
+      const r = await attCall('upload', objId, { ext: isPdf ? 'pdf' : 'jpg', type: isPdf ? 'application/pdf' : 'image/jpeg', body });
+      if (!r.ok) {
+        let m = ''; try { m = (await r.json()).message || ''; } catch (e) {}
+        throw new Error(f.name + ': не загрузилось (' + r.status + (m ? ', ' + m : '') + ')');
+      }
+      const j = await r.json();
+      if (preview) attPreviews[j.path] = preview;
+      w.attachments.push({ path: j.path, type: isPdf ? 'pdf' : 'image', name: f.name.replace(/\.[^.]+$/, '').slice(0, 80), caption: '' });
+      if (currentId === objId) { renderAttachPanel(); render(); }
+      debounceSave();
+    } catch (e) { errors.push(e.message || 'Не удалось загрузить файл'); }
+  }
+  st.textContent = errors.length ? errors.join('. ') : 'Готово. Впишите подпись: что подтверждает файл. Ссылку для собственника копируйте кнопкой «Ссылка с файлами» ниже.';
+}
+
+async function removeAttachment(i) {
+  const w = getCurrentWeek(), a = (w.attachments || [])[i];
+  if (!a || !confirm('Убрать файл из отчёта и удалить его из хранилища?')) return;
+  w.attachments.splice(i, 1);
+  renderAttachPanel(); render(); debounceSave();
+  try { await attCall('delete', currentId, { json: { path: a.path } }); } catch (e) { /* из отчёта файл уже убран */ }
+}
+
+// ссылка для собственника: к обычной ссылке добавляется ключ доступа к файлам
+async function copyClientLinkWithFiles(btn) {
+  const st = document.getElementById('e-attach-status');
+  const id = currentId;
+  try {
+    const r = await attCall('link', id);
+    if (!r.ok) throw new Error('Нет доступа (' + r.status + ')');
+    const k = (await r.json()).key;
+    const url = window.location.origin + window.location.pathname + '?id=' + id + '&k=' + k;
+    try { await navigator.clipboard.writeText(url); st.textContent = 'Ссылка для собственника скопирована. Файлы откроются только по ней.'; }
+    catch (e) { prompt('Скопируйте ссылку для собственника:', url); }
+  } catch (e) { st.textContent = 'Не получилось: ' + (e.message || e); }
+}
+
 function renderRecPanel() {
   const w = getCurrentWeek();
   document.getElementById('e-recs').innerHTML = w.recommendations.map((r, i) => `
@@ -1620,6 +1794,11 @@ function saveFromPanel() {
       else if (f === 'isNew') w.competitors[i].isNew = el.checked;
       else w.competitors[i][f] = el.value;
     }
+  });
+
+  document.querySelectorAll('[data-att]').forEach(el => {
+    const a = (w.attachments || [])[+el.dataset.att];
+    if (a) a.caption = el.value;
   });
 
   document.querySelectorAll('[data-rec]').forEach(el => {
