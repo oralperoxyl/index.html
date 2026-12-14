@@ -1,0 +1,53 @@
+{
+  "objects": {
+    "dot-test-20261214": {
+      "address": "Вымышленный объект (тест)",
+      "area": "34.3",
+      "rooms": 1,
+      "floor": "5/10",
+      "sma": {
+        "priceFrom": 6000000,
+        "priceTo": 6200000,
+        "competitors": [
+          {
+            "address": "Вымышленный аналог (тест)",
+            "area": "35",
+            "price": 6100000,
+            "ours": false,
+            "visited": false,
+            "url": "",
+            "comment": "Тестовая запись"
+          }
+        ],
+        "recommendations": [
+          "Тестовый вывод"
+        ]
+      },
+      "reports": {
+        "weeks": [
+          {
+            "week": 1,
+            "period": "07.12–13.12.2026",
+            "dayOnMarket": 7,
+            "price": "6 250 000 ₽",
+            "stats": {
+              "views": 104,
+              "calls": 2,
+              "showings": 1,
+              "offers": 0
+            },
+            "feedback": [],
+            "competitors": [],
+            "recommendations": [
+              {
+                "title": "Тест",
+                "text": "Вымышленная рекомендация"
+              }
+            ],
+            "summary": "Тестовый отчёт, не для публикации."
+          }
+        ]
+      }
+    }
+  }
+}
