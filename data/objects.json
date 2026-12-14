@@ -7085,7 +7085,7 @@
             "condition": "С ремонтом ",
             "price": 9490000,
             "ppm": 0,
-            "bargain": "",
+            "bargain": "Торга нет",
             "adDate": "с 05.08.2026",
             "adViews": "1082",
             "url": "https://spb.cian.ru/sale/flat/332654204/",
@@ -7094,6 +7094,23 @@
             "visited": false,
             "onsitePlus": "",
             "onsiteMinus": ""
+          },
+          {
+            "address": "",
+            "agent": "",
+            "area": "",
+            "rooms": "",
+            "floor": "",
+            "condition": "",
+            "price": 0,
+            "ppm": 0,
+            "bargain": "",
+            "adDate": "",
+            "adViews": "",
+            "url": "",
+            "comment": "",
+            "ours": false,
+            "visited": false
           }
         ],
         "priceFrom": 7190000,
