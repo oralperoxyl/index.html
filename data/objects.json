@@ -7119,7 +7119,7 @@
             "agent": "Агент Юлия",
             "area": "60,3",
             "rooms": "3",
-            "floor": "",
+            "floor": "4/9",
             "condition": "Косметический ремонт",
             "price": 13300000,
             "ppm": 0,
@@ -7132,6 +7132,23 @@
             "visited": false,
             "onsitePlus": "",
             "onsiteMinus": ""
+          },
+          {
+            "address": "",
+            "agent": "",
+            "area": "",
+            "rooms": "",
+            "floor": "",
+            "condition": "",
+            "price": 0,
+            "ppm": 0,
+            "bargain": "",
+            "adDate": "",
+            "adViews": "",
+            "url": "",
+            "comment": "",
+            "ours": false,
+            "visited": false
           }
         ],
         "priceFrom": 7190000,
