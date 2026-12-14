@@ -7036,7 +7036,9 @@
             "ours": false,
             "visited": false
           }
-        ]
+        ],
+        "priceFrom": 7190000,
+        "priceTo": 8490000
       },
       "valuation": {
         "at": "2026-12-14T18:16:48.175Z",
