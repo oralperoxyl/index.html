@@ -7139,7 +7139,7 @@
             "area": "54,8",
             "rooms": "2",
             "floor": "14/15",
-            "condition": "",
+            "condition": "Косметический ремонт ",
             "price": 13000000,
             "ppm": 0,
             "bargain": "Пока без торга",
@@ -7151,6 +7151,23 @@
             "visited": false,
             "onsitePlus": "",
             "onsiteMinus": ""
+          },
+          {
+            "address": "",
+            "agent": "",
+            "area": "",
+            "rooms": "",
+            "floor": "",
+            "condition": "",
+            "price": 0,
+            "ppm": 0,
+            "bargain": "",
+            "adDate": "",
+            "adViews": "",
+            "url": "",
+            "comment": "",
+            "ours": false,
+            "visited": false
           }
         ],
         "priceFrom": 7190000,
