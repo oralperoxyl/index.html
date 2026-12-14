@@ -1412,7 +1412,9 @@
             "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_34_m_217_et._8348441673",
             "comment": "Недавно вышли в продажу, просмотров пока не много, за быстрый выход на сделку готовы к торгу. ",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "город Тельмана, Парковая улица, 6к1",
@@ -1429,7 +1431,9 @@
             "url": "https://spb.cian.ru/sale/flat/335876580/",
             "comment": "В рекламе недавно, просмотров пока не было (показательно, цена скорее всего завышена). К торгу пока не готов. ",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "город Тельмана, Парковая улица, 7",
@@ -1446,7 +1450,9 @@
             "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_39_m_613_et._8402500368",
             "comment": "Только вышли в рекламу, просмотров пока не было. К торгу готовы. Предложил им 7500000 под видом того, что это максимальный бюджет покупателя, готовы ли будут рассмотреть, агент обещал вернуться с обратной связью. ",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "город Тельмана, Парковая улица, 7",
@@ -1463,7 +1469,9 @@
             "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_39_m_612_et._8364599756",
             "comment": "Был один просмотр, предложили меньше, но собственник готов на 7700000",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "город Тельмана, Парковая улица, 7",
@@ -1480,7 +1488,9 @@
             "url": "https://www.avito.ru/telmana/kvartiry/1-k._kvartira_415_m_1115_et._8441453870",
             "comment": "Сопоставимый объкт с нашим, но чуть большей площади. Были несколько просмотров, брал как инвестицию. Предложений не было, сейчас не закрыла ипотека сбера 4млн, к торгу готов, за 7000000 сказал продаст не думая, при этом возникает налог с продажи - 460 тысяч. ",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "город Тельмана, ул. Невская, 1",
@@ -1497,7 +1507,9 @@
             "url": "https://spb.cian.ru/sale/flat/336089143/",
             "comment": "Самый сопоставимый объект с нашим. Продают давно, квартира от застройщика, которую продает агенство. Только выставили на ЦИАНе, иногда есть просмотры, торг 5% от цены. ",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Тельмана, ул. Парковая, 6к1",
@@ -1514,11 +1526,13 @@
             "url": "https://spb.cian.ru/sale/flat/336805226/",
             "comment": "",
             "ours": true,
-            "visited": true
+            "visited": true,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "город Тельмана, ул. Парковая, 6к1",
-            "agent": "",
+            "agent": "Агент Елена",
             "area": "38,5",
             "rooms": "1",
             "floor": "",
@@ -1531,7 +1545,9 @@
             "url": "https://spb.cian.ru/sale/flat/337390036/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Тельмана, ул. Квартальная, 2",
@@ -1548,7 +1564,9 @@
             "url": "https://spb.cian.ru/sale/flat/337291922",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Тельмана поселок, ул. Парковая, 6к1",
@@ -1565,7 +1583,9 @@
             "url": "https://spb.cian.ru/sale/flat/296273109",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           }
         ],
         "recommendations": [
