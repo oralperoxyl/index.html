@@ -1740,5 +1740,43 @@ async function initApp(){
   };
 })();
 </script>
+
+<script>
+/* Учёт открытий страницы клиентом: пишет в Supabase и шлёт уведомление агенту в Telegram.
+   Владелец (с токеном GitHub или в режиме редактирования) не учитывается. */
+(function(){
+  var API='https://pogmpmbgddljujzumvnr.supabase.co/functions/v1/track', PAGE='sma';
+  try{
+    var q=new URLSearchParams(location.search);
+    if(localStorage.getItem('wr_gh_token')||q.get('edit'))return;
+    var id=q.get('id'); if(!id)return;
+    var rnd=function(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);};
+    var vid=localStorage.getItem('fb_vid'); if(!vid){vid=rnd();localStorage.setItem('fb_vid',vid);}
+    var sid=rnd(), secs=0, maxsec='', seen={}, opened=false;
+    var send=function(o,beacon){
+      o.id=id;o.page=PAGE;o.vid=vid;o.sid=sid; var b=JSON.stringify(o);
+      try{ if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([b],{type:'text/plain'})))return; }catch(e){}
+      try{ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:b,keepalive:true}); }catch(e){}
+    };
+    var open=function(){ if(opened||document.visibilityState!=='visible')return; opened=true; send({ev:'open'}); };
+    var label=function(el){var h=el.querySelector('.section-label,h2,h3'); return h?h.textContent.replace(/\s+/g,' ').trim().slice(0,50):'';};
+    var order=[], io=null;
+    var scan=function(){
+      if(!('IntersectionObserver' in window))return;
+      if(!io) io=new IntersectionObserver(function(es){es.forEach(function(e){
+        if(!e.isIntersecting)return; var l=label(e.target); if(!l||seen[l])return; seen[l]=1;
+        var i=order.indexOf(e.target); if(i<0)i=order.length; if(i>=(maxIdx||0)){maxIdx=i;maxsec=l;} send({ev:'sec',sec:l});
+      });},{threshold:0.4});
+      order=[].slice.call(document.querySelectorAll('section')).filter(function(s){return s.offsetParent!==null;});
+      order.forEach(function(s){io.observe(s);});
+    }, maxIdx=0;
+    var tick=setInterval(function(){ if(document.visibilityState==='visible')secs++; },1000);
+    var leave=function(){ if(!opened)return; send({ev:'leave',secs:secs,maxsec:maxsec},true); };
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden')leave(); else open(); });
+    window.addEventListener('pagehide',leave);
+    setTimeout(open,2500); setTimeout(scan,3000); setTimeout(scan,9000);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
