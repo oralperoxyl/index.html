@@ -767,6 +767,7 @@
       <div class="edit-group-title">Конкуренты</div>
       <div id="e-competitors"></div>
       <button class="btn-sync" id="btnSmaSync" onclick="smaSyncStart()">⟳ Обновить из СМА (синхронизация)</button>
+      <button class="btn-sync" id="btnSmaNew" onclick="smaSyncStart(true)" style="margin-top:6px;">↑ Новых конкурентов — в СМА</button>
       <div class="save-hint" id="smaSyncHint" style="margin:-4px 0 10px;text-align:left;"></div>
       <div style="display:flex;gap:8px;margin-top:4px;">
         <button class="btn-add" onclick="addCompetitor()" style="flex:1;">+ Добавить вручную</button>
@@ -1964,7 +1965,7 @@ function smaSyncHint(msg, color) {
   if (el) { el.textContent = msg || ''; el.style.color = color || ''; }
 }
 
-async function smaSyncStart() {
+async function smaSyncStart(onlyNew) {
   if (!getToken()) { showTokenModal(); return; }
   const btn = document.getElementById('btnSmaSync');
   btn.disabled = true; smaSyncHint('Загружаю свежие данные СМА…');
@@ -1975,21 +1976,21 @@ async function smaSyncStart() {
     const ok = await loadFromGitHub();
     if (!ok) { smaSyncHint('Не удалось загрузить данные с GitHub', '#C0392B'); return; }
     currentId = id; currentWeekIdx = weekIdx;
-    smaSyncBuild();
+    smaSyncBuild(onlyNew === true);
   } finally { btn.disabled = false; }
 }
 
-function smaSyncBuild() {
+function smaSyncBuild(onlyNew) {
   const obj = allData.objects[currentId];
   if (!obj) return;
   const sma = obj.sma;
   const w = getCurrentWeek();
-  if (!sma || !Array.isArray(sma.competitors) || !sma.competitors.filter(c => c.address || c.url).length) {
+  if (!onlyNew && (!sma || !Array.isArray(sma.competitors) || !sma.competitors.filter(c => c.address || c.url).length)) {
     smaSyncHint('В СМА этого объекта пока нет конкурентов — заполните их в sma.html', '#B8860B');
     return;
   }
   smaSyncHint('');
-  const smaList = sma.competitors.filter(c => c.address || c.url);
+  const smaList = ((sma && sma.competitors) || []).filter(c => c.address || c.url);
   const usedRep = new Set();
   const plan = { add: [], upd: [], miss: [], toSma: [], same: 0 };
 
@@ -2019,6 +2020,7 @@ function smaSyncBuild() {
     plan.miss.push({ ri: i, rc });
   });
 
+  if (onlyNew) { plan.add = []; plan.upd = []; plan.toSma = []; plan.same = 0; }
   smaSyncPlan = plan;
   const list = document.getElementById('smaSyncList');
   let html = '';
@@ -2058,12 +2060,12 @@ function smaSyncBuild() {
       html += row(i, 'miss', 'только тут', 'miss', p.rc.address || p.rc.url, escHtml(meta) + ' · в отчёте останется как есть', !p.rc.ours);
     });
   }
-  if (!html) html = '<p style="font-size:14px;color:var(--muted);padding:12px 0;">Всё уже совпадает — менять нечего ✓</p>';
+  if (!html) html = '<p style="font-size:14px;color:var(--muted);padding:12px 0;">' + (onlyNew ? 'Все конкуренты из отчёта уже есть в СМА ✓' : 'Всё уже совпадает — менять нечего ✓') + '</p>';
   else if (plan.same) html += `<p style="font-size:11px;color:var(--muted);padding:12px 0 0;">Без изменений: ${plan.same}. Заметки и тексты статусов в отчёте не затрагиваются.</p>`;
   else html += '<p style="font-size:11px;color:var(--muted);padding:12px 0 0;">Заметки и тексты статусов в отчёте не затрагиваются.</p>';
 
   document.getElementById('smaSyncLead').textContent =
-    'Неделя ' + w.week + ' · СМА: ' + smaList.length + ' · в отчёте: ' + w.competitors.length + '. Снимите галочки с того, что менять не нужно.';
+    'Неделя ' + w.week + ' · СМА: ' + smaList.length + ' · в отчёте: ' + w.competitors.length + '. ' + (onlyNew ? 'Показаны только объекты, которых ещё нет в СМА. Заметка из отчёта перейдёт в комментарий. Снимите галочки с лишнего.' : 'Снимите галочки с того, что менять не нужно.');
   list.innerHTML = html;
   document.getElementById('smaSyncApplyBtn').style.display = (plan.add.length || plan.upd.length || plan.toSma.length || plan.miss.length) ? '' : 'none';
   document.getElementById('smaSyncModal').style.display = 'flex';
@@ -2126,7 +2128,7 @@ async function smaSyncApply() {
     obj.sma.competitors.push({
       address: rc.address || '', agent: '', area: rc.area || '', rooms: rc.rooms || '', floor: '', condition: '',
       price: numFromStr(rc.price), ppm: 0, bargain: '', adDate: '', adViews: '',
-      url: rc.url || '', comment: '', ours: !!rc.ours, visited: false
+      url: rc.url || '', comment: (rc.note || '').trim(), ours: !!rc.ours, visited: false
     });
     nSma++;
   });
