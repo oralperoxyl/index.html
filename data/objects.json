@@ -7016,7 +7016,7 @@
       },
       "sma": {
         "features": {
-          "slider": false
+          "slider": true
         },
         "competitors": [
           {
