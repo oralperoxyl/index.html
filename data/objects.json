@@ -7021,7 +7021,7 @@
         "competitors": [
           {
             "address": "Санкт-Петербург, Кировский район, улица Зины Портновой, 42",
-            "agent": "",
+            "agent": "Агент Елизавета",
             "area": "48.5",
             "rooms": "",
             "floor": "5/5",
@@ -7034,7 +7034,9 @@
             "url": "https://spb.cian.ru/sale/flat/337380648/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, улица Зины Портновой, 42",
@@ -7051,7 +7053,9 @@
             "url": "https://spb.cian.ru/sale/flat/337593903/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, проспект Народного Ополчения, 53",
@@ -7068,7 +7072,9 @@
             "url": "https://www.avito.ru/sankt-peterburg/kvartiry/4-k._kvartira_499_m_45_et._8276605118",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, проспект Народного Ополчения, 53",
@@ -7085,7 +7091,9 @@
             "url": "https://www.avito.ru/sankt-peterburg/kvartiry/4-k._kvartira_499_m_45_et._8195891008",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, Трамвайный проспект, 13к1",
@@ -7102,7 +7110,9 @@
             "url": "https://spb.cian.ru/sale/flat/333544337/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, Трамвайный проспект, 11к2",
@@ -7119,7 +7129,9 @@
             "url": "https://spb.cian.ru/sale/flat/337406083/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, Трамвайный проспект, 11к2",
@@ -7136,7 +7148,9 @@
             "url": "https://spb.cian.ru/sale/flat/336897425/",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, Трамвайный проспект, 13к1",
@@ -7153,7 +7167,9 @@
             "url": "https://www.avito.ru/sankt-peterburg/kvartiry/4-k._kvartira_49_m_25_et._8198323620",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, бульвар Новаторов, 63",
@@ -7170,7 +7186,9 @@
             "url": "https://www.avito.ru/sankt-peterburg/kvartiry/2-k._kvartira_492_m_55_et._8240011063",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           },
           {
             "address": "Санкт-Петербург, Кировский район, бульвар Новаторов, 18",
@@ -7187,11 +7205,14 @@
             "url": "https://www.avito.ru/sankt-peterburg/kvartiry/3-k._kvartira_412_m_45_et._8416150637",
             "comment": "",
             "ours": false,
-            "visited": false
+            "visited": false,
+            "onsitePlus": "",
+            "onsiteMinus": ""
           }
         ],
         "priceFrom": 7190000,
-        "priceTo": 8490000
+        "priceTo": 8490000,
+        "recommendations": []
       },
       "valuation": {
         "at": "2026-12-14T18:16:48.175Z",
