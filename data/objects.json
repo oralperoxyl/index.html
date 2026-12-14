@@ -2016,6 +2016,18 @@
                 "url": "https://spb.cian.ru/sale/flat/337291922",
                 "ours": false,
                 "isNew": true
+              },
+              {
+                "address": "",
+                "rooms": "",
+                "area": "",
+                "price": "",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "",
+                "ours": false,
+                "isNew": false
               }
             ],
             "recommendations": [],
