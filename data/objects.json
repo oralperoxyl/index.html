@@ -2009,13 +2009,13 @@
                 "address": "Тельмана, ул. Квартальная, 2",
                 "rooms": "1",
                 "area": "33,1",
-                "price": "",
+                "price": "6400000",
                 "status": "active",
                 "statusText": "В продаже",
                 "note": "",
                 "url": "https://spb.cian.ru/sale/flat/337291922",
                 "ours": false,
-                "isNew": false
+                "isNew": true
               }
             ],
             "recommendations": [],
