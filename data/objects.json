@@ -7020,23 +7020,6 @@
         },
         "competitors": [
           {
-            "address": "",
-            "agent": "",
-            "area": "",
-            "rooms": "",
-            "floor": "",
-            "condition": "",
-            "price": 0,
-            "ppm": 0,
-            "bargain": "",
-            "adDate": "",
-            "adViews": "",
-            "url": "",
-            "comment": "",
-            "ours": false,
-            "visited": false
-          },
-          {
             "address": "Санкт-Петербург, Кировский район, бульвар Новаторов, 10",
             "agent": "",
             "area": "48.3",
