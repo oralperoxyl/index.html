@@ -1472,7 +1472,7 @@
             "rooms": "1",
             "floor": "11/15",
             "condition": "Требуется ремонт",
-            "price": 7500000,
+            "price": 7400000,
             "ppm": 180723,
             "bargain": "7000000",
             "adDate": "С 28.10.2026",
@@ -1515,6 +1515,57 @@
             "comment": "",
             "ours": true,
             "visited": true
+          },
+          {
+            "address": "город Тельмана, ул. Парковая, 6к1",
+            "agent": "",
+            "area": "38,5",
+            "rooms": "1",
+            "floor": "",
+            "condition": "",
+            "price": 7850000,
+            "ppm": 0,
+            "bargain": "",
+            "adDate": "",
+            "adViews": "",
+            "url": "https://spb.cian.ru/sale/flat/337390036/",
+            "comment": "",
+            "ours": false,
+            "visited": false
+          },
+          {
+            "address": "Тельмана, ул. Квартальная, 2",
+            "agent": "",
+            "area": "33,1",
+            "rooms": "1",
+            "floor": "",
+            "condition": "",
+            "price": 6400000,
+            "ppm": 0,
+            "bargain": "",
+            "adDate": "",
+            "adViews": "",
+            "url": "https://spb.cian.ru/sale/flat/337291922",
+            "comment": "",
+            "ours": false,
+            "visited": false
+          },
+          {
+            "address": "Тельмана поселок, ул. Парковая, 6к1",
+            "agent": "",
+            "area": "24,52",
+            "rooms": "Студия",
+            "floor": "",
+            "condition": "",
+            "price": 5900000,
+            "ppm": 0,
+            "bargain": "",
+            "adDate": "",
+            "adViews": "",
+            "url": "https://spb.cian.ru/sale/flat/296273109",
+            "comment": "",
+            "ours": false,
+            "visited": false
           }
         ],
         "recommendations": [
@@ -2028,6 +2079,18 @@
                 "url": "https://spb.cian.ru/sale/flat/296273109",
                 "ours": false,
                 "isNew": true
+              },
+              {
+                "address": "Тельмана, ул. Парковая, 6к1",
+                "rooms": "1",
+                "area": "34,3",
+                "price": "6 400 000 ₽",
+                "status": "ours",
+                "statusText": "Наш объект",
+                "note": "",
+                "url": "https://spb.cian.ru/sale/flat/336805226/",
+                "ours": true,
+                "isNew": false
               }
             ],
             "recommendations": [
