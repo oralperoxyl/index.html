@@ -1985,6 +1985,18 @@
                 "url": "https://spb.cian.ru/sale/flat/336089143/",
                 "ours": false,
                 "isNew": false
+              },
+              {
+                "address": "",
+                "rooms": "",
+                "area": "",
+                "price": "",
+                "status": "active",
+                "statusText": "В продаже",
+                "note": "",
+                "url": "",
+                "ours": false,
+                "isNew": false
               }
             ],
             "recommendations": [],
