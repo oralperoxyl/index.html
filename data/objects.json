@@ -6862,9 +6862,9 @@
     },
     "санкт-петербург-р-н-кировский-княжево-бул-новаторов-10": {
       "address": "Санкт-Петербург, р-н Кировский, Княжево, бул. Новаторов, 10",
-      "area": 0,
-      "rooms": 0,
-      "floor": "",
+      "area": 48.9,
+      "rooms": 4,
+      "floor": "4/5",
       "location": "",
       "priceFrom": 0,
       "priceTo": 0,
@@ -6874,7 +6874,7 @@
       "start1": 0,
       "start2": 0,
       "start3": 0,
-      "date": "11 декабря 2026 г.",
+      "date": "14 декабря 2026 г.",
       "marketing": [
         {
           "name": "Профессиональная фотосъёмка",
@@ -7002,7 +7002,23 @@
           "price": 0,
           "on": false
         }
-      ]
+      ],
+      "estimate": {
+        "propertyType": "1",
+        "roomsCount": "",
+        "builtYear": "",
+        "squareTotal": "",
+        "buildingMaterial": "",
+        "repairType": "",
+        "latitude": "",
+        "longitude": "",
+        "offerUrl": "https://spb.cian.ru/sale/flat/336834653/"
+      },
+      "sma": {
+        "features": {
+          "slider": true
+        }
+      }
     }
   }
 }
