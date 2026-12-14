@@ -7097,9 +7097,9 @@
           },
           {
             "address": "Княжево, бул. Новаторов, 21К4",
-            "agent": "",
-            "area": "",
-            "rooms": "",
+            "agent": "Агент Анна",
+            "area": "70",
+            "rooms": "3",
             "floor": "",
             "condition": "",
             "price": 0,
